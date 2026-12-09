@@ -2495,6 +2495,22 @@ function output(tokens,id,literal,question=false){
   if(id==="ko")text=text.replace(/ ([입니]+다\.)$/u,"$1");
   return {text,lines:[tokens],literal};
 }
+// Keep a question distinct from its reply, including when typed without spaces.
+const spokenEnglish=[
+  [/^(?:元気|げんき)(?:だよ[ー〜~]*|です)$/, "I'm~アイム~私は|good~グッド~元気", "私は元気です。"],
+  [/^(?:元気|げんき)じゃない(?:よ)?$/, "I'm~アイム~私は|not~ノット~～ではない|feeling~フィーリング~感じている|great~グレイト~とても良い", "私はあまり元気ではありません。"],
+  [/^(?:元気|げんき)(?:ですか\??|なの\?|\?)$/, "How~ハウ~どんなふうに|are~アー~ですか|you~ユー~あなたは", "お元気ですか？", true],
+  [/^(?:大丈夫|だいじょうぶ)(?:だよ|です)$/, "I'm~アイム~私は|okay~オーケイ~大丈夫", "私は大丈夫です。"],
+  [/^(?:大丈夫|だいじょうぶ)\?$/, "Are~アー~ですか|you~ユー~あなたは|okay~オーケイ~大丈夫", "あなたは大丈夫ですか？", true],
+  [/^(?:疲れた|つかれた)(?:よ)?$/, "I'm~アイム~私は|tired~タイアード~疲れている", "私は疲れています。"],
+  [/^(?:ちょっと|ちょい)(?:待って|まって)(?:ね|よ)?$/, "Hang~ハング~待つ|on~オン~（hang on で「ちょっと待って」）", "少し待ってください。"]
+];
+function spokenEnglishResult(source){
+  const text=source.normalize("NFKC").trim().replace(/[。.!！]+$/u,"");
+  for(const [pattern,phrase,literal,question] of spokenEnglish){
+    if(pattern.test(text))return output(phrase.split("|").map(token=>unpackToken(token)),"en",literal,question);
+  }
+}
 function composeLocal(source,id){
   const text=source.normalize("NFKC").trim().replace(/[。、!?！？\s]+$/gu,"").replace(/[、,\s]/gu,"");
   const grammar=patterns[id];
@@ -3453,7 +3469,7 @@ async function request(url,signal,timeout=8500){
 async function google(text,from,to,signal,alternatives=false){
   const url=new URL("https://translate.googleapis.com/translate_a/single");
   url.search=new URLSearchParams({client:"gtx",sl:from,tl:to,hl:"ja",dj:"1",dt:"t",q:text}).toString();
-  if(from==="ja" && alternatives)url.searchParams.append("dt","rm");
+  if(from==="ja")url.searchParams.append("dt","rm");
   if(alternatives)url.searchParams.append("dt","at");
   const data=await request(url,signal);
   const sentences=(data.sentences||[]).filter(item=>typeof item.trans==="string");
@@ -3519,16 +3535,36 @@ async function myMemory(text,from,to,signal){
   }
   return {translated:parts.join(/^(ja|zh|th)/.test(to)?"":" "),sentences:[],alternatives:[]};
 }
+// Japanese names and loanwords can legitimately keep their pronunciation.
+function isSpokenJapanese(text){
+  return /[ぁ-ゖ](?:よ|ね|の|ぞ|かな|かも|じゃん|てる|てた|ちゃう|ちゃった|でしょ|たい|ない|です|ます)[ー〜～っ]*[。.!！?？…\s]*$/u.test(text);
+}
+function onlyRomanization(source,value){
+  const letters=s=>s.normalize("NFKC").toLowerCase().replace(/[\s\p{P}]/gu,"");
+  const candidate=letters(value.translated);
+  if(!candidate||!/^[a-zāīūēō]+$/u.test(candidate))return false;
+  if(value.transcription?.trim() && candidate===letters(value.transcription))return true;
+  const pronunciation=romanizedJapaneseReading(candidate);
+  if(!pronunciation)return false;
+  const tokens=tokenize(source,"ja").flat().filter(t=>t.lexeme);
+  const syllables=tokens.map(t=>japaneseReading(t.lexeme));
+  if(syllables.length && syllables.every(Boolean))return pronunciation===syllables.join("");
+  // Even with an unknown kanji stem, a transcribed grammatical ending is a
+  // strong signal when the entire candidate also parses as Japanese morae.
+  const ending=source.match(/(だよね|だよ|だね|だぞ|ですよ|ですね|じゃん|ちゃった|てるよ)[ー〜～っ]*[。.!！?？…\s]*$/u);
+  return Boolean(ending && pronunciation.endsWith(toKana(ending[1])));
+}
 async function translateText(text,from,to,signal,align=false){
   const key=[from,to,align,text].join("\u0001");
   checkAbort(signal);
   if(memory.has(key))return memory.get(key);
-  const attempts=align?[google,onDevice,myMemory]:[onDevice,myMemory,google];
+  const spoken=from==="ja" && isSpokenJapanese(text);
+  const attempts=align||spoken?[google,onDevice,myMemory]:[onDevice,myMemory,google];
   for(const fn of attempts){
     try{
       const value=await fn(text,from,to,signal,align);
       checkAbort(signal);
-      if(value.translated)return remember(memory,key,value,360);
+      if(value.translated && !(spoken && onlyRomanization(text,value)))return remember(memory,key,value,360);
     }catch{checkAbort(signal);}
   }
   throw new Error("翻訳サービスに接続できませんでした。通信を確認して「翻訳する」を押してください。");
@@ -3678,7 +3714,7 @@ function alignedGlosses(reverse,from){
 }
 function localResult(text,lang,form){
   const custom=speakerPhrase(text,lang,form);
-  const result=custom||preset(text,lang)||composeLocal(text,lang);
+  const result=custom||preset(text,lang)||(lang==="en"&&spokenEnglishResult(text))||composeLocal(text,lang);
   if(result&&!custom)adaptPresetSpeaker(result,lang,text,form);
   if(result)for(const row of result.lines)for(const token of row){
     Object.assign(token,localPronunciation(wordKey(token.word),lang,token.reading));
