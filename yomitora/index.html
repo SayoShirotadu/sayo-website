@@ -286,7 +286,7 @@ kbd{border-radius:3px;background:var(--soft);padding:1px 4px;font:inherit;font-s
       <div id="phrase-list" class="phrase-list"></div>
     </section>
     <p id="stress-note" class="page-note"><svg class="icon small"><use href="#ic-info"/></svg><span data-i18n="stressNote">カタカナの太字は、強めに読む音です。</span></p>
-    <footer class="creator-credit"><span data-i18n="creatorLabel">作成：</span><bdi lang="ja">しろたづさよ</bdi></footer>
+    <footer class="creator-credit"><span data-i18n="creatorLabel">作成：</span><bdi lang="ja">しろたづさよ</bdi> · <a id="bug-report" data-i18n="reportBug" href="https://xs750270.xsrv.jp/sayo-bug-report/" target="_blank" rel="noopener noreferrer">バグ報告</a></footer>
   </main>
 
   <dialog id="language-dialog" aria-labelledby="palette-title">
@@ -381,6 +381,7 @@ function preferredPair(locales, savedInput, savedTarget) {
 
 const uiJapanese=(()=>{
 const uiJapanese = {
+  "reportBug": "バグ報告",
   "creatorLabel": "作成：",
   "uiLanguage": "表示言語",
   "speakerNote": "※ 話し手の性別は設定から選べます。",
@@ -494,6 +495,7 @@ return uiJapanese;
 
 const uiEnglish=(()=>{
 const uiEnglish = {
+  "reportBug": "Report a bug",
   "creatorLabel": "Created by: ",
   "uiLanguage": "Page language",
   "speakerNote": "You can choose the speaker’s gender in Settings.",
@@ -608,6 +610,7 @@ return uiEnglish;
 const uiRomance=(()=>{
 const uiRomance = {
   "fr": {
+    "reportBug": "Signaler un bug",
     "creatorLabel": "Création : ",
     "uiLanguage": "Langue de la page",
     "speakerNote": "Vous pouvez choisir le genre de la personne qui parle dans les paramètres.",
@@ -716,6 +719,7 @@ const uiRomance = {
     "loginFailed": "Impossible de se connecter avec Puter. Veuillez réessayer."
   },
   "es": {
+    "reportBug": "Informar de un error",
     "creatorLabel": "Creado por: ",
     "uiLanguage": "Idioma de la página",
     "speakerNote": "En los ajustes puedes elegir el género de quien habla.",
@@ -824,6 +828,7 @@ const uiRomance = {
     "loginFailed": "No se pudo iniciar sesión con Puter. Vuelve a intentarlo."
   },
   "it": {
+    "reportBug": "Segnala un problema",
     "creatorLabel": "A cura di: ",
     "uiLanguage": "Lingua della pagina",
     "speakerNote": "Puoi scegliere il genere di chi parla nelle impostazioni.",
@@ -932,6 +937,7 @@ const uiRomance = {
     "loginFailed": "Impossibile accedere con Puter. Riprova."
   },
   "pt": {
+    "reportBug": "Relatar um erro",
     "creatorLabel": "Criado por: ",
     "uiLanguage": "Idioma da página",
     "speakerNote": "Você pode escolher o gênero de quem fala nas configurações.",
@@ -1047,6 +1053,7 @@ return uiRomance;
 const uiCjk=(()=>{
 const uiCjk = {
   "ko": {
+    "reportBug": "오류 신고",
     "creatorLabel": "제작: ",
     "uiLanguage": "화면 언어",
     "speakerNote": "※ 말하는 사람의 성별은 설정에서 선택할 수 있어요.",
@@ -1155,6 +1162,7 @@ const uiCjk = {
     "loginFailed": "Puter에 로그인하지 못했어요. 다시 시도해 주세요."
   },
   "zh-CN": {
+    "reportBug": "报告问题",
     "creatorLabel": "制作：",
     "uiLanguage": "界面语言",
     "speakerNote": "※ 可以在设置中选择说话人的性别。",
@@ -1263,6 +1271,7 @@ const uiCjk = {
     "loginFailed": "无法登录 Puter，请重试。"
   },
   "zh-TW": {
+    "reportBug": "回報問題",
     "creatorLabel": "製作：",
     "uiLanguage": "介面語言",
     "speakerNote": "※ 可以在設定中選擇說話者的性別。",
@@ -1371,6 +1380,7 @@ const uiCjk = {
     "loginFailed": "無法登入 Puter，請再試一次。"
   },
   "yue": {
+    "reportBug": "回報問題",
     "creatorLabel": "製作：",
     "uiLanguage": "介面語言",
     "speakerNote": "※ 可以喺設定揀講者嘅性別。",
@@ -1486,6 +1496,7 @@ return uiCjk;
 const uiSea=(()=>{
 const uiSea = {
   "th": {
+    "reportBug": "แจ้งปัญหา",
     "creatorLabel": "จัดทำโดย ",
     "uiLanguage": "ภาษาของหน้าเว็บ",
     "speakerNote": "เลือกเพศของผู้พูดได้ในการตั้งค่า",
@@ -1594,6 +1605,7 @@ const uiSea = {
     "loginFailed": "เข้าสู่ระบบ Puter ไม่สำเร็จ กรุณาลองอีกครั้ง"
   },
   "vi": {
+    "reportBug": "Báo lỗi",
     "creatorLabel": "Người thực hiện: ",
     "uiLanguage": "Ngôn ngữ giao diện",
     "speakerNote": "Bạn có thể chọn giới tính của người nói trong phần Cài đặt.",
@@ -1702,6 +1714,7 @@ const uiSea = {
     "loginFailed": "Không đăng nhập được vào Puter. Vui lòng thử lại."
   },
   "tl": {
+    "reportBug": "Mag-ulat ng problema",
     "creatorLabel": "Ginawa ni ",
     "uiLanguage": "Wika ng pahina",
     "speakerNote": "Maaari mong piliin ang kasarian ng nagsasalita sa mga setting.",
@@ -1817,6 +1830,7 @@ return uiSea;
 const uiEurope=(()=>{
 const uiEurope = {
   "de": {
+    "reportBug": "Fehler melden",
     "creatorLabel": "Erstellt von: ",
     "uiLanguage": "Sprache der Seite",
     "speakerNote": "Das Geschlecht der sprechenden Person kannst du in den Einstellungen wählen.",
@@ -1925,6 +1939,7 @@ const uiEurope = {
     "loginFailed": "Die Anmeldung bei Puter ist fehlgeschlagen. Bitte versuche es erneut."
   },
   "ru": {
+    "reportBug": "Сообщить об ошибке",
     "creatorLabel": "Автор: ",
     "uiLanguage": "Язык страницы",
     "speakerNote": "Пол говорящего можно выбрать в настройках.",
@@ -2067,6 +2082,8 @@ function uiRegionName(lang){
   return uiRegionNames?.of(code)||code;
 }
 function paintStaticUi(select){
+  const reportLink=document.getElementById("bug-report");
+  reportLink.search=uiCurrent==="ja"?"":"?lang=en";
   prepareDisplayNames();
   document.documentElement.lang=langById.get(uiCurrent).locale;
   document.getElementById("page-title").textContent=uiCurrent==="ja"?"よみトラ":"YomiTora";
